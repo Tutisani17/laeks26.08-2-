@@ -1,0 +1,133 @@
+1. Создание и получение объектов модели
+Model.objects.create(**kwargs)
+Создает и сохраняет новый объект модели в базе данных.
+
+python
+
+MyModel.objects.create(field1='value1', field2='value2')
+Model.objects.get(**kwargs)
+Получает один объект, соответствующий фильтру. Если объектов несколько или ни одного — выбрасывает исключение.
+
+python
+
+obj = MyModel.objects.get(id=1)
+Model.objects.filter(**kwargs)
+Возвращает QuerySet с объектами, соответствующими фильтру.
+
+python
+
+qs = MyModel.objects.filter(field1='value')
+Model.objects.all()
+Возвращает все объекты модели.
+
+python
+
+qs = MyModel.objects.all()
+2. Редактирование и удаление объектов модели
+Обновление объектов
+
+Через update() (на QuerySet):
+
+python
+
+MyModel.objects.filter(field1='value').update(field2='new_value')
+Обновляет все объекты, соответствующие фильтру, за один запрос.
+
+Через получение объекта и изменение:
+
+python
+
+obj = MyModel.objects.get(id=1)
+obj.field2 = 'new_value'
+obj.save()
+Удаление объектов
+
+Через delete():
+
+python
+
+MyModel.objects.filter(field1='value').delete()
+Удаляет все объекты, соответствующие фильтру.
+
+3. Фильтрация
+filter() — возвращает QuerySet с объектами, удовлетворяющими условию.
+
+exclude() — исключает объекты, удовлетворяющие условию.
+
+Q() объекты — для сложных условий (логические ИЛИ/И):
+
+python
+
+from django.db.models import Q
+
+qs = MyModel.objects.filter(Q(field1='value') | Q(field2='another'))
+Операторы фильтрации:
+
+Оператор	Значение	Пример	Описание
+exact	равно	field=value	filter(field__exact='value')
+iexact	равно без учета регистра	field__iexact='value'	
+contains	содержит (чувствительно к регистру)	field__contains='sub'	
+icontains	содержит без учета регистра	field__icontains='sub'	
+gt, gte, lt, lte	больше/меньше/равно/больше или равно	field__gt=5	
+in	в списке значений	field__in=[1,2,3]	
+4. Методы values(), values_list() и сортировка
+values(*fields)
+Возвращает QuerySet словарей с указанными полями.
+python
+
+qs = MyModel.objects.values('id', 'field1')
+# Например: [{'id':1,'field1':'value'}, ...]
+values_list(*fields, flat=False)
+Возвращает QuerySet кортежей или одного значения (если один аргумент и flat=True).
+python
+
+qs = MyModel.objects.values_list('field1', 'field2')
+# Например: [('val1','val2'), ('val3','val4')]
+Если нужен список значений одного поля:
+
+python
+
+qs = MyModel.objects.values_list('field1', flat=True)
+# Например: ['val1', 'val2', 'val3']
+Сортировка (order_by)
+python
+
+qs = MyModel.objects.order_by('field')      # по возрастанию
+qs = MyModel.objects.order_by('-field')     # по убыванию
+Можно комбинировать:
+
+python
+
+qs = MyModel.objects.order_by('field1', '-field2')
+5. Операции с множествами
+Django позволяет выполнять операции объединения, пересечения и разности QuerySets:
+
+Объединение (union)
+python
+
+qs1 = MyModel.objects.filter(field='value1')
+qs2 = MyModel.objects.filter(field='value2')
+qs_union = qs1.union(qs2)
+Обратите внимание: объединение работает только для QuerySets одного типа модели.
+
+Пересечение (intersection)
+python
+
+qs_intersection = qs1.intersection(qs2)
+Разность (difference)
+python
+
+qs_diff = qs1.difference(qs2)
+Итоговая шпаргалка
+Метод / Операция	Что делает
+.create()	Создает и сохраняет новый объект
+.get()	Получает один объект по условию
+.filter()	Возвращает QuerySet по условию
+.all()	Все объекты модели
+.update()	Обновляет выбранные объекты
+.delete()	Удаляет выбранные объекты
+.exclude()	Исключает объекты по условию
+.values()	Возвращает словари с указанными полями
+.values_list()	Возвращает кортежи или список значений
+.order_by()	Сортирует QuerySet
+.union(), .intersection(), .difference()	Операции с множествами QuerySets
